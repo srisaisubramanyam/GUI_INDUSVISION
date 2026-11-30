@@ -138,7 +138,7 @@ export default function Code() {
   const [stopCooldownMs, setStopCooldownMs] = useState(DEFAULT_STOP_COOLDOWN_MS);
   const [countdownNow, setCountdownNow] = useState(Date.now());
   // per line, from STATUS polling of the running script's PLC bridge:
-  // { state: ready | disabled | offline | starting | not_running | timeout | error,
+  // { state: ready | disabled | connecting | offline | starting | not_running | timeout | error,
   //   singleDefect, consecutive, defaultConsecutive }
   const [plcStatus, setPlcStatus] = useState({});
   // per line: true while a Single Defect Reject change is being applied
@@ -430,8 +430,11 @@ export default function Code() {
     const rule = on
       ? "ON - reject on every defect"
       : `OFF - reject after ${offCount ?? "consecutive"} defects in a row`;
-    const offline = status.state === "offline" ? " (PLC offline)" : "";
-    return { on, disabled: false, hint: `${rule}${offline}` };
+    const plcNote = {
+      connecting: " (PLC connecting...)",
+      offline: " (PLC offline)"
+    }[status.state] || "";
+    return { on, disabled: false, hint: `${rule}${plcNote}` };
   }
 
   function getList(lineKey) {

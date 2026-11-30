@@ -25,7 +25,7 @@ const STOP_COOLDOWN_MS = 20 * 1000;
 // ---- PLC bridge -----------------------------------------------------------
 // The running SKU script (OCR child process) listens on 127.0.0.1:<port>.
 // Each request is one line, each reply one line of JSON:
-//   STATUS            -> {"plc": "ready"|"disabled"|"not_connected",
+//   STATUS            -> {"plc": "ready"|"disabled"|"connecting"|"not_connected",
 //                         "single_defect": bool, "consecutive": n, "default": n}
 //   SINGLE_DEFECT ON  -> {"ok": true, "single_defect": true,  "consecutive": 1}
 //   SINGLE_DEFECT OFF -> {"ok": true, "single_defect": false, "consecutive": <default>}
@@ -35,7 +35,12 @@ const PLC_BRIDGE_BASE_PORT = 5000;
 const PLC_STATUS_TIMEOUT_MS = 2000;
 const PLC_SET_TIMEOUT_MS = 5000;
 const plcBusyLines = new Set();
-const PLC_STATE_BY_BRIDGE = { ready: "ready", disabled: "disabled", not_connected: "offline" };
+const PLC_STATE_BY_BRIDGE = {
+  ready: "ready",
+  disabled: "disabled",
+  connecting: "connecting",
+  not_connected: "offline"
+};
 
 function parseBridgeReply(reply) {
   try {
